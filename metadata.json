@@ -1,6 +1,6 @@
 {
-  "name": "王國之心：純白編年史 (Kingdom Hearts: Pure White Chronicles)",
-  "description": "以白雪公主童話林地與純潔之心為主題的王國之心動作RPG網頁遊戲，揮舞鑰刃驅散黑魔法與魔鏡幻影。",
+  "name": "晶刃物語：純白編年史 (Lumen Blade: Pure White Chronicles)",
+  "description": "以月光林地與純白之心為主題的原創動作RPG網頁遊戲，揮舞晶刃驅散黑魔法與水晶球幻影。",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

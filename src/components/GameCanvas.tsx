@@ -1,14 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { sound } from '../audio/sound';
 import { MEDAL_SKILLS } from '../data/skills';
-import { DamageNumber, Enemy, Keyblade, Particle, PlayerStats, PrizeOrb, SlashEffect } from '../types/game';
+import { DamageNumber, Enemy, Blade, Particle, PlayerStats, PrizeOrb, SlashEffect } from '../types/game';
 
 interface GameCanvasProps {
   player: PlayerStats;
   setPlayer: React.Dispatch<React.SetStateAction<PlayerStats>>;
   currentWave: number;
   setCurrentWave: React.Dispatch<React.SetStateAction<number>>;
-  activeKeyblade: Keyblade;
+  activeBlade: Blade;
   cooldowns: Record<string, number>;
   setCooldowns: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   onWaveChange: (wave: number) => void;
@@ -28,7 +28,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   setPlayer,
   currentWave,
   setCurrentWave,
-  activeKeyblade,
+  activeBlade,
   cooldowns,
   setCooldowns,
   onGameOver,
@@ -76,7 +76,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   // Track latest props in ref for animation frame loop
   const propsRef = useRef({
     player,
-    activeKeyblade,
+    activeBlade,
     cooldowns,
     currentWave,
     gameStarted,
@@ -87,14 +87,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   useEffect(() => {
     propsRef.current = {
       player,
-      activeKeyblade,
+      activeBlade,
       cooldowns,
       currentWave,
       gameStarted,
       gamePaused,
       endlessMode,
     };
-  }, [player, activeKeyblade, cooldowns, currentWave, gameStarted, gamePaused, endlessMode]);
+  }, [player, activeBlade, cooldowns, currentWave, gameStarted, gamePaused, endlessMode]);
 
   // Setup wave enemies
   const setupWave = (wave: number) => {
@@ -107,7 +107,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         s.enemies.push({
           id: `shadow-${i}`,
           type: 'shadow',
-          name: '暗影無心者 (Shadow)',
+          name: '暗影魔 (Gloomling)',
           x: 480 + (i % 2) * 160 + (i > 1 ? 50 : 0),
           y: 240 + Math.floor(i / 2) * 110,
           hp: 55,
@@ -121,11 +121,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         });
       }
     } else if (wave === 2) {
-      // Poison Apple Heartless + Armored
+      // Cursed shroom + armored
       s.enemies.push({
         id: 'apple-1',
-        type: 'apple_heartless',
-        name: '毒蘋果幻影 (Poison Apple)',
+        type: 'cursed_shroom',
+        name: '詛咒毒菇 (Cursed Shroom)',
         x: 480,
         y: 200,
         hp: 120,
@@ -139,7 +139,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       });
       s.enemies.push({
         id: 'armored-1',
-        type: 'armored_heartless',
+        type: 'armored_gloom',
         name: '黑甲兵長 (Armored Knight)',
         x: 620,
         y: 330,
@@ -154,8 +154,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       });
       s.enemies.push({
         id: 'apple-2',
-        type: 'apple_heartless',
-        name: '毒蘋果幻影 (Poison Apple)',
+        type: 'cursed_shroom',
+        name: '詛咒毒菇 (Cursed Shroom)',
         x: 740,
         y: 220,
         hp: 120,
@@ -168,11 +168,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         floatOffset: 3.5,
       });
     } else if (wave === 3) {
-      // Boss: The Evil Queen & Magic Mirror
+      // Boss: The Thorn Witch & Crystal Orb
       s.enemies.push({
         id: 'boss-queen',
-        type: 'boss_queen',
-        name: '邪惡皇后與魔鏡 (The Evil Queen & Magic Mirror)',
+        type: 'boss_witch',
+        name: '荊棘女巫與水晶球 (The Thorn Witch & Crystal Orb)',
         x: 670,
         y: 260,
         hp: 600,
@@ -192,7 +192,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         const isBoss = i === 0 && wave % 2 === 0;
         s.enemies.push({
           id: `endless-${wave}-${i}`,
-          type: isBoss ? 'boss_queen' : (i % 2 === 0 ? 'apple_heartless' : 'armored_heartless'),
+          type: isBoss ? 'boss_witch' : (i % 2 === 0 ? 'cursed_shroom' : 'armored_gloom'),
           name: isBoss ? `深淵魔后 Lv.${wave}` : `暗影軍團 Lv.${wave}`,
           x: 450 + (i % 3) * 120,
           y: 190 + Math.floor(i / 3) * 90,
@@ -223,13 +223,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   // Execute attack against targeted or clicked enemy
   const attackEnemy = (enemy: Enemy) => {
     const s = stateRef.current;
-    const { player, activeKeyblade } = propsRef.current;
+    const { player, activeBlade } = propsRef.current;
 
     s.playerSwingTimer = 16;
     s.selectedTargetId = enemy.id;
 
     // Calculate damage
-    const baseAtk = activeKeyblade.atk;
+    const baseAtk = activeBlade.atk;
     const isCrit = Math.random() < 0.28;
     const variance = (Math.random() - 0.5) * 4;
     const finalDmg = Math.round(isCrit ? (baseAtk + variance) * 1.6 : baseAtk + variance);
@@ -250,7 +250,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     // Combo progression
     const newHits = player.comboHits + 1;
-    const bonusPurity = (5 + (activeKeyblade.bonusPurity / 100) * 5) * (isCrit ? 1.5 : 1);
+    const bonusPurity = (5 + (activeBlade.bonusPurity / 100) * 5) * (isCrit ? 1.5 : 1);
     const newPurity = Math.min(player.maxPurity, player.purity + bonusPurity);
 
     setPlayer(prev => ({
@@ -266,7 +266,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       y: enemy.y,
       angle: Math.random() * Math.PI,
       radius: enemy.radius + 20,
-      color: activeKeyblade.color,
+      color: activeBlade.color,
       life: 14,
       maxLife: 14,
     });
@@ -277,7 +277,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         y: enemy.y,
         vx: (Math.random() - 0.5) * 8,
         vy: (Math.random() - 0.5) * 8,
-        color: isCrit ? '#ffeaa7' : activeKeyblade.color,
+        color: isCrit ? '#ffeaa7' : activeBlade.color,
         radius: Math.random() * 3 + 2,
         life: 20,
         maxLife: 20,
@@ -290,7 +290,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     if (enemy.hp <= 0) {
       sound.play('magic');
       s.shake = 6;
-      spawnPrizeOrbs(enemy.x, enemy.y, enemy.type === 'boss_queen' ? 12 : 4);
+      spawnPrizeOrbs(enemy.x, enemy.y, enemy.type === 'boss_witch' ? 12 : 4);
 
       for (let i = 0; i < 24; i++) {
         s.particles.push({
@@ -354,11 +354,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       }
 
       // 1 to 4 -> Skills
-      if (key === '1') triggerSkill('doc');
-      if (key === '2') triggerSkill('grumpy');
-      if (key === '3') triggerSkill('snow');
-      if (key === '4') triggerSkill('blizzard');
-      if (key === '5') triggerSkill('dopey');
+      if (key === '1') triggerSkill('owl');
+      if (key === '2') triggerSkill('badger');
+      if (key === '3') triggerSkill('lumi');
+      if (key === '4') triggerSkill('frost');
+      if (key === '5') triggerSkill('squirrel');
 
       // Q or Tab -> Target cycle
       if (key === 'q' || key === 'tab') {
@@ -465,7 +465,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   };
 
   // Trigger Skill action
-  const triggerSkill = (id: 'doc' | 'grumpy' | 'snow' | 'blizzard' | 'dopey') => {
+  const triggerSkill = (id: 'owl' | 'badger' | 'lumi' | 'frost' | 'squirrel') => {
     const skill = MEDAL_SKILLS.find(m => m.id === id);
     if (!skill) return;
     const { player, cooldowns } = propsRef.current;
@@ -478,11 +478,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     setPlayer(p => ({
       ...p,
       mp: p.mp - skill.mpCost,
-      purity: Math.min(p.maxPurity, p.purity + (id === 'snow' ? 25 : 10)),
+      purity: Math.min(p.maxPurity, p.purity + (id === 'lumi' ? 25 : 10)),
     }));
     setCooldowns(prev => ({ ...prev, [id]: skill.cdMax }));
 
-    if (id === 'doc') {
+    if (id === 'owl') {
       sound.play('magic');
       s.shake = 5;
       s.enemies.forEach(en => {
@@ -500,7 +500,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         });
       });
       createShockwave(560, 300, '#f1c40f', 40);
-    } else if (id === 'grumpy') {
+    } else if (id === 'badger') {
       sound.play('hit');
       s.shake = 8;
       const target = s.enemies.find(en => en.id === s.selectedTargetId) || s.enemies[0];
@@ -518,7 +518,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         });
         createShockwave(target.x, target.y, '#e67e22', 50);
       }
-    } else if (id === 'snow') {
+    } else if (id === 'lumi') {
       sound.play('heal');
       setPlayer(p => ({ ...p, hp: Math.min(p.maxHp, p.hp + 45) }));
       s.damageTexts.push({
@@ -544,7 +544,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           maxLife: 35,
         });
       }
-    } else if (id === 'blizzard') {
+    } else if (id === 'frost') {
       sound.play('blizzard');
       s.enemies.forEach(en => {
         en.hp = Math.max(0, en.hp - 42);
@@ -561,7 +561,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         });
       });
       createShockwave(560, 300, '#60a5fa', 60);
-    } else if (id === 'dopey') {
+    } else if (id === 'squirrel') {
       sound.play('coin');
       s.enemies.forEach(en => {
         spawnPrizeOrbs(en.x, en.y, 3);
@@ -737,7 +737,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       }
 
       // Update boss health display
-      const boss = s.enemies.find(en => en.type === 'boss_queen');
+      const boss = s.enemies.find(en => en.type === 'boss_witch');
       if (boss) {
         setBossHpPercent(Math.max(0, (boss.hp / boss.maxHp) * 100));
       }
@@ -876,14 +876,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         ctx.fill();
       });
 
-      // B. Snow White & Player Platform (Station of Awakening aesthetic)
+      // B. Princess & player platform rune
       drawAwakeningRune(ctx, 180, 400);
 
-      // C. Draw Player Character & Keyblade
-      drawKeybladeWielder(ctx, 180, 340, s.playerAnimFrame, s.playerSwingTimer, propsRef.current.activeKeyblade, propsRef.current.player);
+      // C. Draw Player Character & Blade
+      drawBladeWielder(ctx, 180, 340, s.playerAnimFrame, s.playerSwingTimer, propsRef.current.activeBlade, propsRef.current.player);
 
-      // D. Draw Snow White (Pure Heart)
-      drawSnowWhite(ctx, 115, 345, s.playerAnimFrame);
+      // D. Draw Princess Lumi (Pure Heart)
+      drawPrincess(ctx, 115, 345, s.playerAnimFrame);
 
       // E. Draw Enemies & Boss
       s.enemies.forEach(en => {
@@ -950,7 +950,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     return () => cancelAnimationFrame(animId);
   }, []);
 
-  // Station of Awakening circular rune under the heroes
+  // Circular rune under the heroes
   const drawAwakeningRune = (ctx: CanvasRenderingContext2D, x: number, y: number) => {
     ctx.save();
     ctx.beginPath();
@@ -969,8 +969,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ctx.restore();
   };
 
-  // Draw Snow White with pure light aura
-  const drawSnowWhite = (ctx: CanvasRenderingContext2D, x: number, y: number, frame: number) => {
+  // Draw Princess Lumi with pure light aura
+  const drawPrincess = (ctx: CanvasRenderingContext2D, x: number, y: number, frame: number) => {
     ctx.save();
     const bob = Math.sin(frame) * 3;
 
@@ -987,7 +987,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ctx.font = '40px sans-serif';
     ctx.shadowColor = '#fef08a';
     ctx.shadowBlur = 12;
-    ctx.fillText('👸', x - 10, y + 25 + bob);
+    ctx.fillText('🧚', x - 10, y + 25 + bob);
     ctx.shadowBlur = 0;
 
     // Mini crown / apple purity spark
@@ -996,14 +996,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ctx.restore();
   };
 
-  // Draw Keyblade Wielder & Keyblade swing
-  const drawKeybladeWielder = (
+  // Draw Blade Wielder & Blade swing
+  const drawBladeWielder = (
     ctx: CanvasRenderingContext2D,
     x: number,
     y: number,
     frame: number,
     swingTimer: number,
-    keyblade: Keyblade,
+    blade: Blade,
     player: PlayerStats
   ) => {
     ctx.save();
@@ -1039,7 +1039,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     ctx.fillText('🧙‍♂️', x - 25, y + 26 + bob);
     ctx.shadowBlur = 0;
 
-    // Draw Keyblade
+    // Draw Blade
     ctx.save();
     ctx.translate(x + 20, y + bob);
 
@@ -1047,51 +1047,68 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       // Slashing forward swing
       const swingRatio = swingTimer / 16;
       ctx.rotate((1 - swingRatio) * 1.8 - 0.6);
-      drawKeybladeGraphic(ctx, keyblade.color);
+      drawBladeGraphic(ctx, blade.color);
     } else if (isGuarding) {
       // Guard stance raised
       ctx.rotate(-0.8);
-      drawKeybladeGraphic(ctx, keyblade.color);
+      drawBladeGraphic(ctx, blade.color);
     } else {
       // Idle ready stance
       ctx.rotate(-0.25 + Math.sin(frame) * 0.08);
-      drawKeybladeGraphic(ctx, keyblade.color);
+      drawBladeGraphic(ctx, blade.color);
     }
     ctx.restore();
 
     ctx.restore();
   };
 
-  // High quality vector-drawn Keyblade graphic
-  const drawKeybladeGraphic = (ctx: CanvasRenderingContext2D, glowColor: string) => {
+  // Crystal blade graphic
+  const drawBladeGraphic = (ctx: CanvasRenderingContext2D, glowColor: string) => {
     ctx.save();
     ctx.shadowColor = glowColor;
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 12;
 
-    // Shaft (blade)
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(0, -3, 50, 6);
-
-    // Key teeth at tip
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(42, -14, 6, 12);
-    ctx.fillRect(34, -10, 6, 8);
-
-    // Guard / Hilt
-    ctx.strokeStyle = '#eab308';
-    ctx.lineWidth = 4;
+    // Tapered crystal blade
+    const bladeGrad = ctx.createLinearGradient(0, -5, 0, 5);
+    bladeGrad.addColorStop(0, '#f8fafc');
+    bladeGrad.addColorStop(0.5, glowColor);
+    bladeGrad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = bladeGrad;
     ctx.beginPath();
-    ctx.arc(-8, 0, 14, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.moveTo(2, -5);
+    ctx.lineTo(46, -4);
+    ctx.lineTo(58, 0);
+    ctx.lineTo(46, 4);
+    ctx.lineTo(2, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Center fuller line
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.lineTo(48, 0);
     ctx.stroke();
+
+    // Leaf-shaped crossguard
+    ctx.fillStyle = '#eab308';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 3, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     // Handle
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(-18, -3, 14, 6);
+    ctx.fillRect(-14, -2.5, 13, 5);
 
-    // Pommel & Keychain
-    ctx.fillStyle = '#eab308';
+    // Gem pommel
+    ctx.fillStyle = glowColor;
     ctx.beginPath();
-    ctx.arc(-20, 0, 4, 0, Math.PI * 2);
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(-19, -4);
+    ctx.lineTo(-24, 0);
+    ctx.lineTo(-19, 4);
+    ctx.closePath();
     ctx.fill();
 
     ctx.restore();
@@ -1103,7 +1120,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     ctx.save();
 
-    // Lock-on Target reticle (Kingdom Hearts iconic yellow brackets)
+    // Lock-on target reticle
     if (isSelected) {
       ctx.save();
       ctx.strokeStyle = '#facc15';
@@ -1156,7 +1173,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     // Specific enemy drawings
     if (en.type === 'shadow') {
-      // Shadow Heartless with glowing yellow eyes & antennae
+      // Gloomling shadow creature
       ctx.font = '36px sans-serif';
       ctx.shadowColor = '#9333ea';
       ctx.shadowBlur = 14;
@@ -1168,27 +1185,27 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       ctx.ellipse(en.x, floatY + 24, 22, 7, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(15, 5, 29, 0.6)';
       ctx.fill();
-    } else if (en.type === 'apple_heartless') {
-      // Cursed Poison Apple Heartless
+    } else if (en.type === 'cursed_shroom') {
+      // Cursed shroom
       ctx.font = '46px sans-serif';
       ctx.shadowColor = '#dc2626';
       ctx.shadowBlur = 16;
-      ctx.fillText('🍎', en.x - 22, floatY + 16);
+      ctx.fillText('🍄', en.x - 22, floatY + 16);
       ctx.shadowBlur = 0;
 
       // Cursed purple mist
       ctx.font = '16px sans-serif';
       ctx.fillText('☠️', en.x - 8, floatY - 24);
-    } else if (en.type === 'armored_heartless') {
-      // Armored Knight Heartless
+    } else if (en.type === 'armored_gloom') {
+      // Armored knight gloomling
       ctx.font = '50px sans-serif';
       ctx.shadowColor = '#d97706';
       ctx.shadowBlur = 16;
       ctx.fillText('🛡️', en.x - 24, floatY + 18);
       ctx.shadowBlur = 0;
-    } else if (en.type === 'boss_queen') {
-      // The Evil Queen & Colossal Magic Mirror
-      // Colossal Magic Mirror Frame
+    } else if (en.type === 'boss_witch') {
+      // The Thorn Witch & crystal orb
+      // Crystal orb frame
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(en.x - 55, floatY - 5, 42, 60, 0, 0, Math.PI * 2);
@@ -1200,12 +1217,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       ctx.shadowBlur = 24;
       ctx.stroke();
 
-      // Spectral Face in Mirror
+      // Orb glow
       ctx.font = '44px sans-serif';
-      ctx.fillText('🪞', en.x - 80, floatY + 15);
+      ctx.fillText('🔮', en.x - 80, floatY + 15);
       ctx.restore();
 
-      // Evil Queen
+      // Thorn Witch
       ctx.font = '64px sans-serif';
       ctx.shadowColor = '#7e22ce';
       ctx.shadowBlur = 20;
@@ -1214,7 +1231,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }
 
     // Health Bar overhead (for non-boss)
-    if (en.type !== 'boss_queen') {
+    if (en.type !== 'boss_witch') {
       const barW = 46;
       const barH = 5;
       const pct = Math.max(0, en.hp / en.maxHp);
@@ -1285,7 +1302,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
           y: mouseY,
           angle: Math.random() * Math.PI,
           radius: 35,
-          color: propsRef.current.activeKeyblade.color,
+          color: propsRef.current.activeBlade.color,
           life: 12,
           maxLife: 12,
         });

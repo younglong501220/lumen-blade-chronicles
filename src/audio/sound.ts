@@ -1,5 +1,5 @@
 /**
- * Web Audio API synthesizer for Kingdom Hearts: Pure White Chronicles.
+ * Web Audio API synthesizer for Lumen Blade: Pure White Chronicles.
  * 100% self-contained, offline, zero external audio asset dependencies.
  */
 
@@ -42,7 +42,7 @@ class SoundEngine {
       const now = this.ctx.currentTime;
 
       if (type === 'hit') {
-        // Metallic Keyblade impact
+        // Metallic blade impact
         const osc = this.ctx.createOscillator();
         const osc2 = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -186,7 +186,7 @@ class SoundEngine {
         osc.start(now);
         osc.stop(now + 0.3);
       } else if (type === 'victory') {
-        // Kingdom Hearts Victory Fanfare arpeggio
+        // Victory fanfare arpeggio
         const fanfare = [
           { f: 523.25, d: 0.15 }, // C5
           { f: 523.25, d: 0.15 }, // C5
@@ -221,7 +221,7 @@ class SoundEngine {
 
   /**
    * Ambient Fairytale BGM synth loop: creates dreamy, ethereal chords
-   * reminiscent of Kingdom Hearts field themes (e.g. Traverse Town / Dearly Beloved vibe)
+   * for a calm fairytale field mood
    */
   public toggleBGM(enable: boolean) {
     if (!enable) {

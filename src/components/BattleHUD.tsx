@@ -1,25 +1,25 @@
 import React from 'react';
 import { Sparkles, Shield, Wind, Crosshair, Sword } from 'lucide-react';
 import { MEDAL_SKILLS } from '../data/skills';
-import { Keyblade, PlayerStats } from '../types/game';
+import { Blade, PlayerStats } from '../types/game';
 
-interface KingdomHeartsHUDProps {
+interface BattleHUDProps {
   player: PlayerStats;
   currentWave: number;
   totalWaves: number;
   endlessMode: boolean;
   bossHpPercent: number;
   cooldowns: Record<string, number>;
-  onUseSkill: (id: 'doc' | 'grumpy' | 'snow' | 'blizzard' | 'dopey') => void;
+  onUseSkill: (id: 'owl' | 'badger' | 'lumi' | 'frost' | 'squirrel') => void;
   onTriggerUltimate: () => void;
   onAttackClick: () => void;
   onGuardClick: () => void;
   onDodgeClick: () => void;
   onTargetCycle: () => void;
-  activeKeyblade: Keyblade;
+  activeBlade: Blade;
 }
 
-export const KingdomHeartsHUD: React.FC<KingdomHeartsHUDProps> = ({
+export const BattleHUD: React.FC<BattleHUDProps> = ({
   player,
   currentWave,
   totalWaves,
@@ -32,7 +32,7 @@ export const KingdomHeartsHUD: React.FC<KingdomHeartsHUDProps> = ({
   onGuardClick,
   onDodgeClick,
   onTargetCycle,
-  activeKeyblade,
+  activeBlade,
 }) => {
   const hpPercent = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
   const mpPercent = Math.max(0, Math.min(100, (player.mp / player.maxMp) * 100));
@@ -55,11 +55,11 @@ export const KingdomHeartsHUD: React.FC<KingdomHeartsHUDProps> = ({
     <div className="absolute inset-0 pointer-events-none p-3 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
       {/* TOP ROW: PLAYER STATUS & BOSS BAR */}
       <div className="flex justify-between items-start w-full">
-        {/* PLAYER STATUS (Classic Kingdom Hearts Gauge) */}
+        {/* PLAYER STATUS (HP/MP gauge) */}
         <div className="flex items-center gap-3 bg-slate-950/70 backdrop-blur-md p-2.5 rounded-2xl border border-amber-500/40 shadow-xl">
           {/* Avatar frame */}
           <div className="relative w-14 h-14 rounded-full border-2 border-amber-400 bg-gradient-to-br from-indigo-900 via-slate-900 to-black flex items-center justify-center shadow-lg shadow-amber-500/20">
-            <span className="text-2xl filter drop-shadow">🗝️</span>
+            <span className="text-2xl filter drop-shadow">⚔️</span>
             {player.guardTime > 0 && (
               <div className="absolute inset-0 rounded-full border-2 border-yellow-300 animate-ping" />
             )}
@@ -92,7 +92,7 @@ export const KingdomHeartsHUD: React.FC<KingdomHeartsHUDProps> = ({
               </span>
             </div>
 
-            {/* Pure Light (Drive Bar) */}
+            {/* Pure Light bar */}
             <div className="relative w-full h-3.5 bg-slate-800/90 rounded-full border border-amber-700 overflow-hidden shadow-inner">
               <div
                 className={`h-full bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-200 transition-all duration-150 ${
@@ -116,7 +116,7 @@ export const KingdomHeartsHUD: React.FC<KingdomHeartsHUDProps> = ({
         {isBossWave && (
           <div className="w-56 sm:w-72 bg-slate-950/80 backdrop-blur-md p-2 rounded-2xl border border-red-500/50 shadow-xl flex flex-col gap-1">
             <div className="flex justify-between items-center text-xs font-bold text-red-400 tracking-wide px-1">
-              <span>🦹 邪惡皇后 & 魔鏡</span>
+              <span>🦹 荊棘女巫 & 水晶球</span>
               <span>{Math.ceil(bossHpPercent)}%</span>
             </div>
             <div className="relative w-full h-3.5 bg-slate-900 rounded-full border border-red-800 overflow-hidden shadow-inner">
@@ -221,7 +221,7 @@ export const KingdomHeartsHUD: React.FC<KingdomHeartsHUDProps> = ({
           })}
         </div>
 
-        {/* ULTIMATE BUTTON (Pure White Light / Trinity Limit) */}
+        {/* ULTIMATE BUTTON (Pure White Light) */}
         <div className="pointer-events-auto">
           {isUltimateReady ? (
             <button

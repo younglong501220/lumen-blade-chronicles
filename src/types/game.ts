@@ -1,6 +1,6 @@
 export type GameState = 'MENU' | 'PLAYING' | 'PAUSED' | 'WIN' | 'GAMEOVER';
 
-export type EnemyType = 'shadow' | 'apple_heartless' | 'armored_heartless' | 'boss_queen';
+export type EnemyType = 'shadow' | 'cursed_shroom' | 'armored_gloom' | 'boss_witch';
 
 export interface Enemy {
   id: string;
@@ -79,7 +79,7 @@ export interface PlayerStats {
 }
 
 export interface MedalSkill {
-  id: 'doc' | 'grumpy' | 'snow' | 'blizzard' | 'dopey';
+  id: 'owl' | 'badger' | 'lumi' | 'frost' | 'squirrel';
   name: string;
   sub: string;
   icon: string;
@@ -88,7 +88,7 @@ export interface MedalSkill {
   description: string;
 }
 
-export interface Keyblade {
+export interface Blade {
   id: string;
   name: string;
   desc: string;

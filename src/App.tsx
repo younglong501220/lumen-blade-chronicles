@@ -4,13 +4,13 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Music, BookOpen, KeyRound, Maximize2, Sparkles, Swords, RefreshCw, Trophy, Download } from 'lucide-react';
+import { Volume2, VolumeX, Music, BookOpen, Sword, Maximize2, Sparkles, Swords, RefreshCw, Trophy } from 'lucide-react';
 import { GameCanvas } from './components/GameCanvas';
-import { KingdomHeartsHUD } from './components/KingdomHeartsHUD';
+import { BattleHUD } from './components/BattleHUD';
 import { CodexModal } from './components/CodexModal';
 import { EndGameModal } from './components/EndGameModal';
-import { INITIAL_KEYBLADES } from './data/skills';
-import { Keyblade, PlayerStats } from './types/game';
+import { INITIAL_BLADES } from './data/skills';
+import { Blade, PlayerStats } from './types/game';
 import { sound } from './audio/sound';
 
 export default function App() {
@@ -27,9 +27,9 @@ export default function App() {
   const [isWin, setIsWin] = useState(false);
   const [maxCombo, setMaxCombo] = useState(0);
 
-  const [keyblades, setKeyblades] = useState<Keyblade[]>(INITIAL_KEYBLADES);
-  const [activeKeyblade, setActiveKeyblade] = useState<Keyblade>(INITIAL_KEYBLADES[0]);
-  const [justUnlockedKeyblade, setJustUnlockedKeyblade] = useState<Keyblade | null>(null);
+  const [blades, setBlades] = useState<Blade[]>(INITIAL_BLADES);
+  const [activeBlade, setActiveBlade] = useState<Blade>(INITIAL_BLADES[0]);
+  const [justUnlockedBlade, setJustUnlockedBlade] = useState<Blade | null>(null);
 
   const [player, setPlayer] = useState<PlayerStats>({
     hp: 100,
@@ -38,7 +38,7 @@ export default function App() {
     maxMp: 60,
     purity: 0,
     maxPurity: 100,
-    atk: INITIAL_KEYBLADES[0].atk,
+    atk: INITIAL_BLADES[0].atk,
     guardTime: 0,
     dodgeTime: 0,
     comboHits: 0,
@@ -46,11 +46,11 @@ export default function App() {
   });
 
   const [cooldowns, setCooldowns] = useState<Record<string, number>>({
-    doc: 0,
-    grumpy: 0,
-    snow: 0,
-    blizzard: 0,
-    dopey: 0,
+    owl: 0,
+    badger: 0,
+    lumi: 0,
+    frost: 0,
+    squirrel: 0,
   });
 
   // Track max combo
@@ -60,10 +60,10 @@ export default function App() {
     }
   }, [player.comboHits, maxCombo]);
 
-  // Update player ATK if Keyblade changes
+  // Update player ATK if Blade changes
   useEffect(() => {
-    setPlayer(p => ({ ...p, atk: activeKeyblade.atk }));
-  }, [activeKeyblade]);
+    setPlayer(p => ({ ...p, atk: activeBlade.atk }));
+  }, [activeBlade]);
 
   // Mute toggle
   const toggleMute = () => {
@@ -91,13 +91,13 @@ export default function App() {
       maxMp: 60,
       purity: 0,
       maxPurity: 100,
-      atk: activeKeyblade.atk,
+      atk: activeBlade.atk,
       guardTime: 0,
       dodgeTime: 0,
       comboHits: 0,
       comboTimer: 0,
     });
-    setCooldowns({ doc: 0, grumpy: 0, snow: 0, blizzard: 0, dopey: 0 });
+    setCooldowns({ owl: 0, badger: 0, lumi: 0, frost: 0, squirrel: 0 });
     setEndGameModalOpen(false);
     setGameStarted(true);
     setGamePaused(false);
@@ -112,8 +112,8 @@ export default function App() {
     setIsWin(true);
     sound.play('victory');
 
-    // Unlock Woodland Oath keyblade
-    setKeyblades(prev => {
+    // Unlock Woodland Oath blade
+    setBlades(prev => {
       return prev.map(kb => {
         if (kb.id === 'woodland_oath') {
           return { ...kb, unlocked: true };
@@ -122,12 +122,12 @@ export default function App() {
       });
     });
 
-    const oath = keyblades.find(k => k.id === 'woodland_oath') || null;
-    setJustUnlockedKeyblade(oath);
+    const oath = blades.find(k => k.id === 'woodland_oath') || null;
+    setJustUnlockedBlade(oath);
     setEndGameModalOpen(true);
   };
 
-  // Trigger Ultimate (Pure White Light / Trinity Limit)
+  // Trigger Ultimate (Pure White Light)
   const triggerUltimate = () => {
     if (player.purity < 100) return;
     sound.play('ultimate');
@@ -152,17 +152,17 @@ export default function App() {
         {/* Title & Brand */}
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl border border-amber-400 bg-gradient-to-tr from-amber-600 to-yellow-300 flex items-center justify-center shadow-lg shadow-amber-500/20">
-            <span className="text-xl">🗝️</span>
+            <span className="text-xl">⚔️</span>
           </div>
           <div>
             <h1 className="text-sm sm:text-base font-black text-amber-300 font-serif tracking-wide flex items-center gap-2">
-              <span>王國之心：純白編年史</span>
+              <span>晶刃物語：純白編年史</span>
               <span className="text-[10px] hidden sm:inline px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
                 HTML5 Action RPG
               </span>
             </h1>
             <p className="text-[11px] text-slate-400 hidden sm:block">
-              Kingdom Hearts: Pure White Chronicles · 童話林地純潔之誓
+              Lumen Blade: Pure White Chronicles · 月光林地純白之誓
             </p>
           </div>
         </div>
@@ -196,36 +196,25 @@ export default function App() {
             <span className="text-[10px] hidden md:inline">{isBgmOn ? '音樂: 開' : '音樂: 關'}</span>
           </button>
 
-          {/* Jiminy's Journal Codex */}
+          {/* Guardian's Journal Codex */}
           <button
             onClick={() => setIsCodexOpen(true)}
             className="p-2 sm:px-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-all shadow"
-            title="開啟吉米尼日記與操作指南"
+            title="開啟冒險者日誌與操作指南"
           >
             <BookOpen className="w-4 h-4 text-amber-400" />
-            <span className="text-[11px] hidden sm:inline">吉米尼日記</span>
+            <span className="text-[11px] hidden sm:inline">冒險者日誌</span>
           </button>
 
-          {/* Download Standalone Single HTML File */}
-          <a
-            href="/kh_game.html"
-            download="kh_game.html"
-            className="p-2 sm:px-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-400 text-xs font-semibold flex items-center gap-1.5 transition-all shadow"
-            title="下載獨立單檔 HTML (雙擊即可遊玩)"
-          >
-            <Download className="w-4 h-4" />
-            <span className="text-[11px] hidden lg:inline">下載單檔 HTML</span>
-          </a>
-
-          {/* Keyblade Selector */}
+          {/* Blade Selector */}
           <button
             onClick={() => setIsCodexOpen(true)}
             className="p-2 sm:px-3 rounded-xl bg-gradient-to-r from-amber-600/30 to-yellow-500/30 border border-amber-400/50 hover:border-amber-300 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-all shadow"
-            title="查看或更換鑰刃"
+            title="查看或更換晶刃"
           >
-            <KeyRound className="w-4 h-4 text-amber-400" />
+            <Sword className="w-4 h-4 text-amber-400" />
             <span className="text-[11px] hidden sm:inline truncate max-w-[90px]">
-              {activeKeyblade.name.split(' ')[0]}
+              {activeBlade.name.split(' ')[0]}
             </span>
           </button>
 
@@ -249,7 +238,7 @@ export default function App() {
             setPlayer={setPlayer}
             currentWave={currentWave}
             setCurrentWave={setCurrentWave}
-            activeKeyblade={activeKeyblade}
+            activeBlade={activeBlade}
             cooldowns={cooldowns}
             setCooldowns={setCooldowns}
             onWaveChange={setCurrentWave}
@@ -262,9 +251,9 @@ export default function App() {
             endlessMode={endlessMode}
           />
 
-          {/* Kingdom Hearts In-Game HUD Layer */}
+          {/* In-game HUD layer */}
           {gameStarted && (
-            <KingdomHeartsHUD
+            <BattleHUD
               player={player}
               currentWave={currentWave}
               totalWaves={3}
@@ -274,11 +263,11 @@ export default function App() {
               onUseSkill={id => {
                 // Synthetic keyboard dispatch to GameCanvas
                 const keyMap: Record<string, string> = {
-                  doc: '1',
-                  grumpy: '2',
-                  snow: '3',
-                  blizzard: '4',
-                  dopey: '5',
+                  owl: '1',
+                  badger: '2',
+                  lumi: '3',
+                  frost: '4',
+                  squirrel: '5',
                 };
                 window.dispatchEvent(new KeyboardEvent('keydown', { key: keyMap[id] }));
               }}
@@ -295,29 +284,29 @@ export default function App() {
               onTargetCycle={() => {
                 window.dispatchEvent(new KeyboardEvent('keydown', { key: 'q' }));
               }}
-              activeKeyblade={activeKeyblade}
+              activeBlade={activeBlade}
             />
           )}
 
           {/* TITLE & START OVERLAY */}
           {!gameStarted && (
             <div className="absolute inset-0 bg-[#080d19]/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center select-none z-30">
-              {/* Decorative Keyblade Crest */}
+              {/* Decorative Blade Crest */}
               <div className="w-16 h-16 rounded-full border-2 border-amber-400 bg-gradient-to-tr from-amber-600 to-yellow-300 flex items-center justify-center mb-3 shadow-[0_0_30px_rgba(250,204,21,0.6)]">
-                <span className="text-3xl filter drop-shadow">🗝️</span>
+                <span className="text-3xl filter drop-shadow">⚔️</span>
               </div>
 
               <h2 className="text-2xl sm:text-4xl font-black text-amber-300 font-serif tracking-wider mb-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                王國之心：純白編年史
+                晶刃物語：純白編年史
               </h2>
               <div className="text-xs sm:text-sm font-semibold tracking-widest text-amber-200/80 uppercase font-serif mb-4">
-                Kingdom Hearts: Pure White Chronicles
+                Lumen Blade: Pure White Chronicles
               </div>
 
               <p className="max-w-xl text-xs sm:text-sm text-slate-300 leading-relaxed mb-6 px-4">
-                邪惡皇后利用黑魔法煉製暗影毒蘋果，企圖吞噬「純潔之心七公主」之一的白雪公主！
+                荊棘女巫以黑魔法培育詛咒毒菇，企圖奪走露米公主的純白之心！
                 <br className="hidden sm:inline" />
-                拿起鑰刃，與七個小矮人守護森林的純潔之光，擊破皇后的魔鏡幻術！
+                拿起晶刃，與森林夥伴們守護純潔之光，擊破女巫的水晶球幻術！
               </p>
 
               {/* Start Button */}
@@ -362,7 +351,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-4 text-[11px]">
-            <span>當前裝備：<b className="text-amber-300">{activeKeyblade.name}</b></span>
+            <span>當前裝備：<b className="text-amber-300">{activeBlade.name}</b></span>
             <span>最高連擊：<b className="text-emerald-300">{maxCombo} Hits</b></span>
           </div>
         </div>
@@ -372,10 +361,10 @@ export default function App() {
       <CodexModal
         isOpen={isCodexOpen}
         onClose={() => setIsCodexOpen(false)}
-        keyblades={keyblades}
-        activeKeyblade={activeKeyblade}
-        onSelectKeyblade={kb => {
-          setActiveKeyblade(kb);
+        blades={blades}
+        activeBlade={activeBlade}
+        onSelectBlade={kb => {
+          setActiveBlade(kb);
           sound.play('hit');
         }}
       />
@@ -387,7 +376,7 @@ export default function App() {
         scoreWave={currentWave}
         highestCombo={maxCombo}
         onRestart={startGame}
-        unlockedKeyblade={justUnlockedKeyblade}
+        unlockedBlade={justUnlockedBlade}
       />
     </div>
   );

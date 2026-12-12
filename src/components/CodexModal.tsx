@@ -1,24 +1,24 @@
 import React, { useState } from 'react';
-import { BookOpen, X, Shield, Swords, Sparkles, KeyRound } from 'lucide-react';
-import { INITIAL_KEYBLADES, MEDAL_SKILLS } from '../data/skills';
-import { Keyblade } from '../types/game';
+import { BookOpen, X, Shield, Swords, Sparkles, Sword } from 'lucide-react';
+import { INITIAL_BLADES, MEDAL_SKILLS } from '../data/skills';
+import { Blade } from '../types/game';
 
 interface CodexModalProps {
   isOpen: boolean;
   onClose: () => void;
-  keyblades: Keyblade[];
-  activeKeyblade: Keyblade;
-  onSelectKeyblade: (kb: Keyblade) => void;
+  blades: Blade[];
+  activeBlade: Blade;
+  onSelectBlade: (kb: Blade) => void;
 }
 
 export const CodexModal: React.FC<CodexModalProps> = ({
   isOpen,
   onClose,
-  keyblades,
-  activeKeyblade,
-  onSelectKeyblade,
+  blades,
+  activeBlade,
+  onSelectBlade,
 }) => {
-  const [activeTab, setActiveTab] = useState<'story' | 'controls' | 'medals' | 'keyblades'>('story');
+  const [activeTab, setActiveTab] = useState<'story' | 'controls' | 'medals' | 'blades'>('story');
 
   if (!isOpen) return null;
 
@@ -30,7 +30,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({
           <div className="flex items-center gap-2.5">
             <BookOpen className="w-5 h-5 text-amber-400" />
             <h2 className="text-lg font-bold text-amber-300 font-serif tracking-wide">
-              吉米尼日記 · 童話林地編年史 (Jiminy's Journal)
+              冒險者日誌 · 月光林地編年史 (Guardian's Journal)
             </h2>
           </div>
           <button
@@ -47,7 +47,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({
             { id: 'story', label: '世界物語', icon: Sparkles },
             { id: 'controls', label: '戰鬥操作指南', icon: Swords },
             { id: 'medals', label: '矮人戰術勳章', icon: Shield },
-            { id: 'keyblades', label: '鑰刃寶庫', icon: KeyRound },
+            { id: 'blades', label: '晶刃寶庫', icon: Sword },
           ].map(tab => {
             const Icon = tab.icon;
             const isCurrent = activeTab === tab.id;
@@ -74,18 +74,18 @@ export const CodexModal: React.FC<CodexModalProps> = ({
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20">
                 <h3 className="font-bold text-amber-300 text-base mb-1 font-serif">
-                  ✨ 純潔之心七公主與矮人林地
+                  ✨ 露米公主與月光林地
                 </h3>
                 <p className="text-xs text-amber-100/90 leading-relaxed">
-                  在浩瀚的世界之海中，白雪公主擁有未受絲毫黑暗侵蝕的無垢之「純潔之心」，是維繫世界光芒的關鍵七公主之一。
-                  然而，嫉妒與對永恆青春的執念讓邪惡皇后墮入了黑暗，她以黑魔法結合無心者力量煉成了「暗影毒蘋果」，企圖藉由魔鏡的詛咒吞噬這座森林的光芒。
+                  在群星之間的月光林地裡，露米公主守護著一顆從未被黑暗沾染的「純白之心」，那是維繫整座森林光芒的關鍵。
+                  然而，荊棘女巫渴望奪走這份光芒，她以黑魔法培育出「詛咒毒菇」與成群的暗影魔，企圖藉由水晶球的詛咒吞噬森林。
                 </p>
               </div>
 
               <div className="space-y-2">
-                <h4 className="font-semibold text-white">🗝️ 鑰刃勇者的誓言</h4>
+                <h4 className="font-semibold text-white">⚔️ 晶刃守護者的誓言</h4>
                 <p className="text-xs text-slate-400">
-                  作為被光之鑰刃選中的冒險者，你來到矮人林地與七個小矮人並肩作戰。唯有擊破魔鏡的幻境障壁、驅散盤踞的無心者，才能守護白雪公主的純潔之光！
+                  作為被晨曦晶刃選中的守護者，你來到月光林地，與貓頭鷹賢者、獾礦工和松鼠小隊並肩作戰。唯有擊破水晶球的幻境障壁、驅散盤踞的暗影魔，才能守護露米公主的純白之光！
                 </p>
               </div>
             </div>
@@ -118,7 +118,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({
                 <div className="p-3 bg-slate-900/80 rounded-xl border border-slate-800">
                   <div className="font-bold text-yellow-400 text-xs mb-1">🎯 目標切換 (Lock-on)</div>
                   <p className="text-xs text-slate-300">
-                    按鍵 <kbd className="px-1.5 py-0.5 bg-slate-800 rounded font-mono text-yellow-300">Q</kbd> 或 <kbd className="px-1.5 py-0.5 bg-slate-800 rounded font-mono text-yellow-300">Tab</kbd>。黃色鎖定環可精確指定優先殲滅的高威脅無心者。
+                    按鍵 <kbd className="px-1.5 py-0.5 bg-slate-800 rounded font-mono text-yellow-300">Q</kbd> 或 <kbd className="px-1.5 py-0.5 bg-slate-800 rounded font-mono text-yellow-300">Tab</kbd>。黃色鎖定環可精確指定優先殲滅的高威脅暗影魔。
                   </p>
                 </div>
               </div>
@@ -146,14 +146,14 @@ export const CodexModal: React.FC<CodexModalProps> = ({
             </div>
           )}
 
-          {activeTab === 'keyblades' && (
+          {activeTab === 'blades' && (
             <div className="space-y-3">
               <p className="text-xs text-slate-400">
-                擊敗第 3 波魔鏡邪惡皇后，即可解鎖森林傳奇鑰刃！點擊即可裝備：
+                擊敗第 3 波荊棘女巫，即可解鎖森林傳奇晶刃！點擊即可裝備：
               </p>
               <div className="space-y-2">
-                {keyblades.map(kb => {
-                  const isActive = activeKeyblade.id === kb.id;
+                {blades.map(kb => {
+                  const isActive = activeBlade.id === kb.id;
                   return (
                     <div
                       key={kb.id}
@@ -186,7 +186,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({
 
                       {kb.unlocked && !isActive && (
                         <button
-                          onClick={() => onSelectKeyblade(kb)}
+                          onClick={() => onSelectBlade(kb)}
                           className="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-400 text-black shadow transition-transform active:scale-95"
                         >
                           裝備

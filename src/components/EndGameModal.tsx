@@ -1,6 +1,6 @@
 import React from 'react';
-import { Trophy, RefreshCw, Flame, KeyRound, Sparkles } from 'lucide-react';
-import { Keyblade } from '../types/game';
+import { Trophy, RefreshCw, Flame, Sword, Sparkles } from 'lucide-react';
+import { Blade } from '../types/game';
 
 interface EndGameModalProps {
   isOpen: boolean;
@@ -8,7 +8,7 @@ interface EndGameModalProps {
   scoreWave: number;
   highestCombo: number;
   onRestart: (endless?: boolean) => void;
-  unlockedKeyblade: Keyblade | null;
+  unlockedBlade: Blade | null;
 }
 
 export const EndGameModal: React.FC<EndGameModalProps> = ({
@@ -17,7 +17,7 @@ export const EndGameModal: React.FC<EndGameModalProps> = ({
   scoreWave,
   highestCombo,
   onRestart,
-  unlockedKeyblade,
+  unlockedBlade,
 }) => {
   if (!isOpen) return null;
 
@@ -41,8 +41,8 @@ export const EndGameModal: React.FC<EndGameModalProps> = ({
         {/* Message */}
         <p className="text-sm text-slate-300 leading-relaxed max-w-md mb-6">
           {isWin
-            ? '你成功擊敗了邪惡皇后的魔鏡幻影，驅散了覆蓋在森林上的暗影黑魔法！白雪公主的純潔之心綻放出永恆的光輝，世界恢復了平靜與生機。'
-            : '純潔的光芒被皇后的黑魔法籠罩...但心靈深處微弱的光芒仍未熄滅！握緊鑰刃，不要放棄心之光芒！'}
+            ? '你成功擊敗了荊棘女巫的水晶球幻影，驅散了覆蓋在森林上的暗影黑魔法！露米公主的純白之心綻放出永恆的光輝，林地恢復了平靜與生機。'
+            : '純潔的光芒被女巫的黑魔法籠罩...但心靈深處微弱的光芒仍未熄滅！握緊晶刃，不要放棄希望之光！'}
         </p>
 
         {/* Battle Stats */}
@@ -57,19 +57,19 @@ export const EndGameModal: React.FC<EndGameModalProps> = ({
           </div>
         </div>
 
-        {/* Keyblade Unlocked Notification */}
-        {isWin && unlockedKeyblade && (
+        {/* Blade Unlocked Notification */}
+        {isWin && unlockedBlade && (
           <div className="w-full p-4 mb-6 bg-gradient-to-r from-emerald-950/60 to-slate-900 rounded-2xl border border-emerald-500/50 flex items-center gap-3 text-left">
             <div className="p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30">
-              <KeyRound className="w-6 h-6 text-emerald-400" />
+              <Sword className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
               <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>獲得全新鑰刃獎勵！</span>
+                <span>獲得全新晶刃獎勵！</span>
               </div>
-              <div className="text-sm font-bold text-white mt-0.5">{unlockedKeyblade.name}</div>
-              <div className="text-xs text-slate-400">{unlockedKeyblade.desc}</div>
+              <div className="text-sm font-bold text-white mt-0.5">{unlockedBlade.name}</div>
+              <div className="text-xs text-slate-400">{unlockedBlade.desc}</div>
             </div>
           </div>
         )}

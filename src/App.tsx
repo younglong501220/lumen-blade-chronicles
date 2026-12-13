@@ -231,7 +231,7 @@ export default function App() {
 
       {/* MAIN GAME CONTAINER */}
       <main className="w-full max-w-5xl px-2 sm:px-4 py-3 flex-1 flex flex-col items-center justify-center">
-        <div className="relative w-full max-w-[920px] aspect-[900/560] max-h-[580px] rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-500/50 bg-[#070e17]">
+        <div data-lf="frame" className="relative w-full max-w-[920px] aspect-[900/560] max-h-[580px] rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-500/50 bg-[#070e17]">
           {/* Canvas Gameplay Engine */}
           <GameCanvas
             player={player}

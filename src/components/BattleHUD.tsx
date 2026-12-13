@@ -52,9 +52,9 @@ export const BattleHUD: React.FC<BattleHUDProps> = ({
   const comboInfo = getComboRank(player.comboHits);
 
   return (
-    <div className="absolute inset-0 pointer-events-none p-3 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
+    <div className="lb-hud absolute inset-0 pointer-events-none p-3 sm:p-5 flex flex-col justify-between overflow-hidden select-none">
       {/* TOP ROW: PLAYER STATUS & BOSS BAR */}
-      <div className="flex justify-between items-start w-full">
+      <div className="lb-top flex justify-between items-start w-full">
         {/* PLAYER STATUS (HP/MP gauge) */}
         <div className="flex items-center gap-3 bg-slate-950/70 backdrop-blur-md p-2.5 rounded-2xl border border-amber-500/40 shadow-xl">
           {/* Avatar frame */}
@@ -142,7 +142,7 @@ export const BattleHUD: React.FC<BattleHUDProps> = ({
       )}
 
       {/* BOTTOM ROW: CONTROLS & COMMAND DECK */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 w-full">
+      <div className="lb-bottom flex flex-row items-end justify-between gap-3 w-full">
         {/* KH Classic Action Buttons (Attack, Guard, Dodge, Lock-On) */}
         <div className="flex items-center gap-2 pointer-events-auto bg-slate-950/80 backdrop-blur-md p-2 rounded-2xl border border-amber-500/30 shadow-2xl">
           <button
